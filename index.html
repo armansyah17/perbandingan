@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLab: Perbandingan Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f0f4f8;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-tab.active {
+            background-color: #2563eb;
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.39);
+        }
+
+        .menu-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .menu-card:hover {
+            transform: translateY(-10px) scale(1.02);
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 2px solid #e2e8f0;
+        }
+        .option-btn.correct {
+            background-color: #10b981 !important;
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .option-btn.wrong {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #dc2626 !important;
+        }
+
+        .game-item {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .game-item:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .game-selected {
+            border-color: #3b82f6 !important;
+            background-color: #dbeafe !important;
+        }
+
+        .visual-box {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 2px dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-blue-100">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer group" onclick="showDashboard()">
+                <div class="bg-blue-600 p-2 rounded-lg group-hover:rotate-12 transition-transform">
+                    <i class="fas fa-calculator text-white text-xl"></i>
+                </div>
+                <h1 class="text-xl font-extrabold text-slate-800 tracking-tight">MathLab<span class="text-blue-600">.</span></h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span id="user-points" class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-bold border border-yellow-200">
+                    <i class="fas fa-star mr-1"></i> <span id="pts-counter">0</span> Pts
+                </span>
+                <button onclick="showDashboard()" class="text-slate-600 hover:text-blue-600 font-semibold transition">Menu</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        
+        <!-- DASHBOARD MENU -->
+        <div id="dashboard" class="fade-in-up">
+            <div class="max-w-4xl mx-auto text-center mb-12">
+                <h2 class="text-4xl font-extrabold text-slate-900 mb-4">Petualangan Matematika: Perbandingan</h2>
+                <p class="text-slate-600 text-lg">Visualisasikan angka, taklukkan tantangan game, dan jadilah master matematika!</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="menu-grid">
+                <!-- Dinamis diisi JS -->
+            </div>
+
+            <!-- Footer Copyright -->
+            <div class="mt-20 text-center border-t border-slate-200 pt-8 pb-4">
+                <p class="text-slate-400 font-medium tracking-wide">
+                    &copy; 2026 - ARMANSYAH - SMP Negeri Suator
+                </p>
+            </div>
+        </div>
+
+        <!-- DETAIL MATERI -->
+        <div id="materi-container" class="hidden max-w-5xl mx-auto fade-in-up">
+            <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+                <button onclick="showDashboard()" class="flex items-center text-slate-500 hover:text-blue-600 font-bold transition">
+                    <i class="fas fa-arrow-left mr-2"></i> Dashboard
+                </button>
+                <div class="flex space-x-2">
+                    <span id="pertemuan-label" class="bg-blue-600 text-white px-4 py-1 rounded-full text-sm font-bold"></span>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl shadow-2xl overflow-hidden border border-white">
+                <div id="materi-header" class="p-8 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+                    <h2 id="materi-title" class="text-3xl font-bold mb-2"></h2>
+                    <p id="materi-desc" class="opacity-80"></p>
+                </div>
+
+                <!-- SUB-MENU TABS -->
+                <div class="flex flex-wrap bg-slate-50 border-b border-slate-200 px-4 pt-4 gap-2">
+                    <button onclick="switchTab('tujuan')" class="nav-tab px-6 py-3 rounded-t-xl font-bold text-slate-500 transition" id="tab-tujuan">
+                        <i class="fas fa-bullseye mr-2"></i>Tujuan
+                    </button>
+                    <button onclick="switchTab('pemantik')" class="nav-tab px-6 py-3 rounded-t-xl font-bold text-slate-500 transition" id="tab-pemantik">
+                        <i class="fas fa-lightbulb mr-2"></i>Pemantik
+                    </button>
+                    <button onclick="switchTab('materi')" class="nav-tab px-6 py-3 rounded-t-xl font-bold text-slate-500 transition" id="tab-materi">
+                        <i class="fas fa-book-open mr-2"></i>Materi
+                    </button>
+                    <button onclick="switchTab('game')" class="nav-tab px-6 py-3 rounded-t-xl font-bold text-slate-500 transition" id="tab-game">
+                        <i class="fas fa-gamepad mr-2"></i>Game
+                    </button>
+                    <button onclick="switchTab('tugas')" class="nav-tab px-6 py-3 rounded-t-xl font-bold text-slate-500 transition" id="tab-tugas">
+                        <i class="fas fa-user-edit mr-2"></i>Tugas
+                    </button>
+                    <button onclick="switchTab('proyek')" class="nav-tab px-6 py-3 rounded-t-xl font-bold text-slate-500 transition" id="tab-proyek">
+                        <i class="fas fa-project-diagram mr-2"></i>Proyek
+                    </button>
+                </div>
+
+                <!-- TAB CONTENTS -->
+                <div class="p-8 min-h-[400px]">
+                    <div id="content-tujuan" class="tab-content"></div>
+                    <div id="content-pemantik" class="tab-content"></div>
+                    <div id="content-materi" class="tab-content"></div>
+                    <div id="content-game" class="tab-content"></div>
+                    <div id="content-tugas" class="tab-content"></div>
+                    <div id="content-proyek" class="tab-content"></div>
+                </div>
+
+                <!-- Footer Navigasi -->
+                <div class="p-6 bg-slate-50 border-t flex justify-between">
+                    <button id="btn-prev" class="px-6 py-2 rounded-xl border border-slate-300 font-bold hover:bg-white transition text-slate-600"></button>
+                    <button id="btn-next" class="px-6 py-2 rounded-xl bg-slate-800 text-white font-bold hover:bg-slate-900 transition"></button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const configMateri = [
+            {
+                id: 1,
+                title: "Konsep Dasar Perbandingan",
+                icon: "fa-shapes",
+                color: "bg-blue-500",
+                tujuan: "Memahami makna perbandingan dua besaran.",
+                pemantik: "Jika ada 2 apel dan 4 jeruk, bagaimana kita menuliskannya?",
+                materi: `
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="flex-1">
+                            <p class="mb-4">Perbandingan adalah cara membandingkan dua nilai atau lebih yang memiliki satuan yang sama.</p>
+                            <div class="bg-blue-50 p-4 rounded-xl border-l-4 border-blue-500 font-bold">
+                                Penulisan: a : b atau a/b
+                            </div>
+                        </div>
+                        <div class="flex-1 visual-box p-6 rounded-3xl text-center">
+                            <div class="flex justify-around items-end h-32 mb-4">
+                                <div class="w-12 bg-red-400 rounded-t-lg" style="height: 40%"></div>
+                                <div class="w-12 bg-orange-400 rounded-t-lg" style="height: 80%"></div>
+                            </div>
+                            <p class="text-sm font-bold text-slate-600">Ilustrasi Perbandingan 1 : 2</p>
+                            <p class="text-xs text-slate-400 italic">"Besaran kedua dua kali lipat besaran pertama"</p>
+                        </div>
+                    </div>
+                `,
+                gameType: "matching",
+                gameData: [{p:"2 Mangga : 4 Jeruk", j:"1 : 2"}, {p:"9 Buku : 3 Pensil", j:"3 : 1"}, {p:"10cm : 50cm", j:"1 : 5"}],
+                tugas: "Tuliskan 5 perbandingan benda di rumah.",
+                proyek: "Foto 3 pasang benda di sekolah."
+            },
+            {
+                id: 2,
+                title: "Menyederhanakan Perbandingan",
+                icon: "fa-compress-alt",
+                color: "bg-indigo-500",
+                tujuan: "Dapat menyederhanakan perbandingan menggunakan FPB.",
+                pemantik: "Manakah yang lebih sederhana: 50:100 atau 1:2?",
+                materi: `
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="flex-1">
+                            <p class="mb-4">Sama seperti pecahan, kita membagi kedua sisi dengan angka yang sama (FPB).</p>
+                            <div class="p-4 bg-slate-100 rounded-xl font-mono text-sm">
+                                20 : 30 <br>
+                                (20 ÷ 10) : (30 ÷ 10) <br>
+                                = 2 : 3
+                            </div>
+                        </div>
+                        <div class="flex-1 visual-box p-6 rounded-3xl flex items-center justify-center">
+                            <div class="text-center">
+                                <i class="fas fa-compress-arrows-alt text-5xl text-indigo-500 mb-3"></i>
+                                <p class="font-bold">Proses Pengecilan</p>
+                                <div class="flex gap-2 justify-center mt-2">
+                                    <span class="px-2 py-1 bg-white border rounded">100 : 200</span>
+                                    <i class="fas fa-arrow-right self-center text-slate-400"></i>
+                                    <span class="px-2 py-1 bg-indigo-600 text-white rounded">1 : 2</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                gameType: "matching",
+                gameData: [{p:"12 : 18", j:"2 : 3"}, {p:"25 : 75", j:"1 : 3"}, {p:"15 : 10", j:"3 : 2"}],
+                tugas: "Sederhanakan: 20:25, 40:60.",
+                proyek: "Data jumlah siswa laki-laki vs perempuan di kelas."
+            },
+            {
+                id: 3,
+                title: "Perbandingan Senilai",
+                icon: "fa-arrow-trend-up",
+                color: "bg-emerald-500",
+                tujuan: "Memahami ciri perbandingan senilai.",
+                pemantik: "Beli 1 buku 5rb, kalau beli 10 buku?",
+                materi: `
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <p class="mb-4">Jika besaran yang satu <strong>naik</strong>, maka besaran yang lain juga ikut <strong>naik</strong> secara proporsional.</p>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex items-center"><i class="fas fa-circle text-xs mr-2 text-emerald-500"></i> Bensin vs Jarak Tempuh</li>
+                                <li class="flex items-center"><i class="fas fa-circle text-xs mr-2 text-emerald-500"></i> Jumlah Barang vs Total Harga</li>
+                            </ul>
+                        </div>
+                        <div class="visual-box p-6 rounded-3xl">
+                            <div class="flex items-end justify-center gap-2 h-24 mb-2">
+                                <div class="w-8 bg-emerald-300 rounded-t" style="height: 30%"></div>
+                                <div class="w-8 bg-emerald-400 rounded-t" style="height: 60%"></div>
+                                <div class="w-8 bg-emerald-600 rounded-t" style="height: 90%"></div>
+                            </div>
+                            <p class="text-center font-bold text-slate-600 text-sm">Grafik Naik Searah</p>
+                        </div>
+                    </div>
+                `,
+                gameType: "checklist",
+                gameData: [{q:"Jumlah Jajan vs Total Bayar", isCorrect:true}, {q:"Kecepatan vs Waktu", isCorrect:false}, {q:"Panjang Kain vs Harga", isCorrect:true}],
+                tugas: "Berikan 2 contoh senilai di dapur.",
+                proyek: "Tabel belanja kelompok."
+            },
+            {
+                id: 4,
+                title: "Soal Perbandingan Senilai",
+                icon: "fa-calculator",
+                color: "bg-teal-500",
+                tujuan: "Menyelesaikan soal cerita senilai.",
+                pemantik: "Jika 3 kg beras 30rb, 10 kg berapa?",
+                materi: `
+                    <div class="space-y-6">
+                        <div class="bg-teal-50 p-6 rounded-2xl border border-teal-100 flex items-start gap-4">
+                            <div class="bg-white p-3 rounded-xl shadow-sm"><i class="fas fa-search-dollar text-teal-600 text-2xl"></i></div>
+                            <div>
+                                <h4 class="font-bold text-teal-800">Metode Nilai Satuan</h4>
+                                <p class="text-sm">Langkah 1: Cari harga 1 unit. <br> Langkah 2: Kalikan dengan jumlah yang ditanya.</p>
+                            </div>
+                        </div>
+                        <div class="visual-box p-6 rounded-3xl flex justify-around items-center">
+                            <div class="text-center">
+                                <p class="text-xs">3 Kotak</p>
+                                <div class="flex gap-1 mb-1"><i class="fas fa-box text-teal-400"></i><i class="fas fa-box text-teal-400"></i><i class="fas fa-box text-teal-400"></i></div>
+                                <p class="font-bold">Rp 15.000</p>
+                            </div>
+                            <i class="fas fa-arrow-right text-slate-300"></i>
+                            <div class="text-center">
+                                <p class="text-xs">1 Kotak</p>
+                                <i class="fas fa-box text-teal-600 mb-1"></i>
+                                <p class="font-bold">Rp 5.000</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                gameType: "matching",
+                gameData: [{p:"1 kg = 10rb, 5 kg =", j:"50.000"}, {p:"2 jam = 100km, 1 jam =", j:"50km"}, {p:"10rb = 2 buku, 20rb =", j:"4 buku"}],
+                tugas: "Selesaikan: 5 pensil 10rb, 12 pensil?",
+                proyek: "Buat kuis senilai antar teman."
+            },
+            {
+                id: 5,
+                title: "Perbandingan Berbalik Nilai",
+                icon: "fa-arrows-left-right",
+                color: "bg-orange-500",
+                tujuan: "Memahami konsep berbalik nilai.",
+                pemantik: "Satu kue dimakan 1 orang vs 10 orang, siapa yang dapat lebih banyak?",
+                materi: `
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="visual-box p-6 rounded-3xl flex flex-col justify-center">
+                            <div class="flex justify-center gap-10 items-center">
+                                <div class="text-center">
+                                    <i class="fas fa-walking text-4xl text-orange-500"></i>
+                                    <p class="text-xs mt-2">Pekerja Naik</p>
+                                    <i class="fas fa-arrow-up text-green-500"></i>
+                                </div>
+                                <div class="text-center">
+                                    <i class="fas fa-clock text-4xl text-slate-400"></i>
+                                    <p class="text-xs mt-2">Waktu Turun</p>
+                                    <i class="fas fa-arrow-down text-red-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="mb-4">Terjadi ketika satu besaran <strong>meningkat</strong>, namun besaran lainnya justru <strong>menurun</strong>.</p>
+                            <div class="p-3 bg-orange-50 rounded-xl border border-orange-200 text-sm">
+                                <strong>Contoh:</strong> Jumlah hewan ternak vs waktu habisnya pakan.
+                            </div>
+                        </div>
+                    </div>
+                `,
+                gameType: "checklist",
+                gameData: [{q:"Jumlah Pekerja vs Waktu", isCorrect:true}, {q:"Banyak Tabungan vs Bunga", isCorrect:false}, {q:"Kecepatan vs Waktu Tempuh", isCorrect:true}],
+                tugas: "Cari 1 contoh berbalik nilai di jalan raya.",
+                proyek: "Diskusi pembagian porsi makanan."
+            },
+            {
+                id: 6,
+                title: "Soal Berbalik Nilai",
+                icon: "fa-user-clock",
+                color: "bg-red-500",
+                tujuan: "Menyelesaikan soal cerita berbalik nilai.",
+                pemantik: "4 orang = 10 hari. Kalau 8 orang jadi berapa hari?",
+                materi: `
+                    <div class="space-y-6">
+                        <div class="bg-red-50 p-6 rounded-2xl border border-red-100">
+                            <h4 class="font-bold text-red-800 mb-2">Rumus Perkalian Sejajar</h4>
+                            <p class="font-mono bg-white p-3 rounded-lg border border-red-200">A1 × B1 = A2 × B2</p>
+                        </div>
+                        <div class="visual-box p-6 rounded-3xl text-center">
+                             <div class="grid grid-cols-2 gap-4">
+                                <div class="border-r border-slate-200">
+                                    <p class="text-xs">Kondisi 1</p>
+                                    <p class="font-bold">2 Orang × 6 Hari</p>
+                                    <p class="text-blue-600 font-bold">= 12 Unit</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs">Kondisi 2</p>
+                                    <p class="font-bold">4 Orang × 3 Hari</p>
+                                    <p class="text-blue-600 font-bold">= 12 Unit</p>
+                                </div>
+                             </div>
+                             <p class="mt-4 text-xs italic">"Hasil kalinya selalu tetap!"</p>
+                        </div>
+                    </div>
+                `,
+                gameType: "matching",
+                gameData: [{p:"10 org x 2 hari = 5 org x", j:"4 hari"}, {p:"60 km/j x 2 jam = 40 km/j x", j:"3 jam"}, {p:"20 ayam x 6 hari = 10 ayam x", j:"12 hari"}],
+                tugas: "20 sapi pakan 10 hari. Jika beli 5 sapi lagi, pakan habis berapa hari?",
+                proyek: "Simulasi bangun miniatur balok."
+            },
+            {
+                id: 7,
+                title: "Penerapan Nyata",
+                icon: "fa-earth-asia",
+                color: "bg-purple-500",
+                tujuan: "Menerapkan perbandingan pada skala.",
+                pemantik: "Peta kecil bisa menggambarkan kota yang sangat besar?",
+                materi: `
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div class="visual-box p-4 rounded-3xl bg-white shadow-inner">
+                            <div class="relative">
+                                <i class="fas fa-map text-6xl text-purple-200 absolute opacity-20 top-0"></i>
+                                <div class="border-2 border-purple-500 w-32 h-20 mx-auto rounded flex items-center justify-center font-bold text-purple-800">DENAH</div>
+                                <div class="mt-2 text-center text-xs font-mono">Skala 1 : 100</div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="mb-4"><strong>Skala</strong> adalah perbandingan antara jarak pada gambar dengan jarak sebenarnya.</p>
+                            <div class="bg-purple-50 p-4 rounded-xl border border-purple-100 text-xs">
+                                <strong>Rumus:</strong> <br>
+                                Skala = Jarak Peta ÷ Jarak Asli <br>
+                                Jarak Asli = Jarak Peta ÷ Skala
+                            </div>
+                        </div>
+                    </div>
+                `,
+                gameType: "matching",
+                gameData: [{p:"Peta 1cm, Skala 1:100, Asli =", j:"1 meter"}, {p:"Peta 5cm, Skala 1:200, Asli =", j:"10 meter"}, {p:"Peta 2cm, Skala 1:1000, Asli =", j:"20 meter"}],
+                tugas: "Berapa jarak asli jika peta 10cm dan skala 1:500?",
+                proyek: "Gambar denah kamarmu dengan skala 1:50."
+            },
+            {
+                id: 8,
+                title: "Review & Refleksi",
+                icon: "fa-star",
+                color: "bg-amber-500",
+                tujuan: "Merangkum pemahaman siswa.",
+                pemantik: "Apa perbedaan utama senilai dan berbalik nilai?",
+                materi: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 text-center">
+                            <i class="fas fa-arrow-up-right-dots text-emerald-500 mb-2"></i>
+                            <h5 class="font-bold">Senilai</h5>
+                            <p class="text-xs">Searah (Naik-Naik)</p>
+                        </div>
+                        <div class="p-4 rounded-2xl border-2 border-orange-200 bg-orange-50 text-center">
+                            <i class="fas fa-arrows-rotate text-orange-500 mb-2"></i>
+                            <h5 class="font-bold">Berbalik Nilai</h5>
+                            <p class="text-xs">Berlawanan (Naik-Turun)</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 visual-box p-6 rounded-3xl text-center italic text-slate-500">
+                        "Matematika bukan tentang menghafal rumus, tapi memahami pola."
+                    </div>
+                `,
+                gameType: "checklist",
+                gameData: [{q:"Skala peta adalah perbandingan senilai", isCorrect:true}, {q:"Lari makin cepat, waktu makin lama", isCorrect:false}, {q:"Beli banyak barang, bayar makin mahal", isCorrect:true}],
+                tugas: "quiz_interaktif",
+                proyek: "Poster Rangkuman Perbandingan."
+            }
+        ];
+
+        let currentId = 1;
+        let userPoints = 0;
+        let matchingSelected = null;
+
+        const quizData = {
+            pilihanGanda: [
+                { q: "15 : 20 disederhanakan menjadi...", options: ["2:3", "3:4", "3:5", "4:5"], correct: 1 },
+                { q: "Mana yang senilai?", options: ["Pekerja vs Waktu", "Bensin vs Jarak", "Kecepatan vs Waktu", "Gigi vs Usia"], correct: 1 },
+                { q: "5 kg telur 100rb, 2 kg telur...", options: ["40rb", "50rb", "60rb", "80rb"], correct: 0 },
+                { q: "Skala 1:500.000, 1cm di peta =", options: ["5m", "50m", "500m", "5km"], correct: 3 },
+                { q: "2 orang 12 hari, 4 orang...", options: ["24 hari", "6 hari", "3 hari", "48 hari"], correct: 1 }
+            ],
+            isian: [
+                { q: "FPB dari 24 dan 36 adalah...", a: "12" },
+                { q: "30 menit : 1 jam adalah...", a: "1:2" },
+                { q: "Jika x=2, y=10. Jika x=5, y=...", a: "25" },
+                { q: "Perbandingan pekerja vs waktu disebut...", a: "berbalik nilai" },
+                { q: "Skala 1:100, 5cm mewakili ... meter.", a: "5" }
+            ]
+        };
+
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = configMateri.map(item => `
+                <div onclick="loadPertemuan(${item.id})" class="menu-card glass-card cursor-pointer rounded-3xl p-6 border border-slate-100 shadow-xl flex flex-col items-center text-center">
+                    <div class="${item.color} w-16 h-16 rounded-2xl flex items-center justify-center text-white text-2xl mb-4 shadow-lg">
+                        <i class="fas ${item.icon}"></i>
+                    </div>
+                    <span class="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-1">Pertemuan ${item.id}</span>
+                    <h3 class="text-lg font-extrabold text-slate-800 leading-tight">${item.title}</h3>
+                </div>
+            `).join('');
+        }
+
+        function showDashboard() {
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('materi-container').classList.add('hidden');
+            window.scrollTo({top:0});
+        }
+
+        function loadPertemuan(id) {
+            currentId = id;
+            const data = configMateri.find(m => m.id === id);
+            
+            document.getElementById('pertemuan-label').innerText = `MODUL PERTEMUAN ${id}`;
+            document.getElementById('materi-title').innerText = data.title;
+            document.getElementById('materi-desc').innerText = `Visualisasikan dan Taklukkan!`;
+
+            document.getElementById('content-tujuan').innerHTML = `<h3 class='text-xl font-bold mb-3'>Target Pembelajaran</h3><p class='text-slate-600'>${data.tujuan}</p>`;
+            document.getElementById('content-pemantik').innerHTML = `<div class='bg-orange-50 p-6 rounded-2xl border-2 border-orange-100 italic text-orange-800'><i class="fas fa-quote-left mr-2 opacity-30"></i>${data.pemantik}</div>`;
+            document.getElementById('content-materi').innerHTML = data.materi;
+            
+            renderGame(data);
+
+            if(data.tugas === "quiz_interaktif") {
+                renderQuiz();
+            } else {
+                document.getElementById('content-tugas').innerHTML = `<div class='bg-blue-50 p-6 rounded-2xl border border-blue-100 font-bold'>${data.tugas}</div>`;
+            }
+
+            document.getElementById('content-proyek').innerHTML = `<div class='bg-purple-50 p-6 rounded-2xl border border-purple-100 font-bold'>${data.proyek}</div>`;
+
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            btnPrev.style.visibility = id > 1 ? 'visible' : 'hidden';
+            btnPrev.innerText = "Kembali";
+            btnPrev.onclick = () => loadPertemuan(id - 1);
+            btnNext.innerText = id < 8 ? "Maju" : "Selesai";
+            btnNext.onclick = id < 8 ? () => loadPertemuan(id + 1) : showDashboard;
+
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('materi-container').classList.remove('hidden');
+            switchTab('tujuan');
+            window.scrollTo({top:0});
+        }
+
+        function switchTab(name) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.id === `tab-${name}`));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === `content-${name}`));
+        }
+
+        function renderGame(data) {
+            const container = document.getElementById('content-game');
+            matchingSelected = null;
+            if (data.gameType === "matching") {
+                let questions = [...data.gameData].sort(() => Math.random() - 0.5);
+                let answers = [...data.gameData].sort(() => Math.random() - 0.5);
+                container.innerHTML = `
+                    <div class="text-center mb-6"><h3 class="text-xl font-bold text-blue-800">Menjodohkan</h3></div>
+                    <div class="grid grid-cols-2 gap-4 max-w-lg mx-auto">
+                        <div class="space-y-3">${questions.map(it => `<div onclick="handleMatch(this, 'q', '${it.j}')" class="game-item p-3 border-2 rounded-xl bg-white font-bold text-sm shadow-sm">${it.p}</div>`).join('')}</div>
+                        <div class="space-y-3">${answers.map(it => `<div onclick="handleMatch(this, 'a', '${it.j}')" class="game-item p-3 border-2 rounded-xl bg-white font-bold text-sm text-center shadow-sm text-blue-600">${it.j}</div>`).join('')}</div>
+                    </div>
+                `;
+            } else if (data.gameType === "checklist") {
+                container.innerHTML = `
+                    <div class="text-center mb-6"><h3 class="text-xl font-bold text-emerald-800">Ceklis Benar</h3></div>
+                    <div class="space-y-3 max-w-md mx-auto">
+                        ${data.gameData.map(it => `<div onclick="handleCheck(this, ${it.isCorrect})" class="game-item p-4 border-2 rounded-xl bg-white font-bold hover:bg-slate-50 transition">${it.q}</div>`).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function handleMatch(el, type, val) {
+            if (el.classList.contains('bg-green-100')) return;
+            if (!matchingSelected) {
+                matchingSelected = { el, type, val };
+                el.classList.add('game-selected');
+            } else {
+                if (matchingSelected.type !== type && matchingSelected.val === val) {
+                    el.classList.replace('game-item', 'bg-green-100');
+                    el.classList.add('border-green-500', 'text-green-700');
+                    matchingSelected.el.classList.replace('game-item', 'bg-green-100');
+                    matchingSelected.el.classList.add('border-green-500', 'text-green-700');
+                    matchingSelected.el.classList.remove('game-selected');
+                    addPoints(20);
+                    matchingSelected = null;
+                } else {
+                    matchingSelected.el.classList.remove('game-selected');
+                    matchingSelected = null;
+                    el.classList.add('bg-red-50', 'border-red-300');
+                    setTimeout(() => el.classList.remove('bg-red-50', 'border-red-300'), 400);
+                }
+            }
+        }
+
+        function handleCheck(el, isCorrect) {
+            if (el.dataset.done) return;
+            if (isCorrect) {
+                el.classList.add('bg-green-100', 'border-green-500', 'text-green-700');
+                el.innerHTML += ' <i class="fas fa-check"></i>';
+                addPoints(15);
+                el.dataset.done = "true";
+            } else {
+                el.classList.add('bg-red-50', 'border-red-500');
+                setTimeout(() => el.classList.remove('bg-red-50', 'border-red-500'), 400);
+            }
+        }
+
+        function renderQuiz() {
+            let html = `
+                <div class="space-y-8">
+                    <div>
+                        <h4 class="font-bold mb-4">Pilihan Ganda</h4>
+                        <div class="space-y-4">${quizData.pilihanGanda.map((it, idx) => `
+                            <div class="bg-white p-4 rounded-xl border">
+                                <p class="text-sm font-bold mb-2">${idx+1}. ${it.q}</p>
+                                <div class="grid grid-cols-2 gap-2">${it.options.map((opt, oIdx) => `<button onclick="checkPG(this, ${idx}, ${oIdx})" class="option-btn p-2 rounded-lg text-xs hover:bg-slate-50">${opt}</button>`).join('')}</div>
+                            </div>
+                        `).join('')}</div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Isian</h4>
+                        <div class="space-y-4">${quizData.isian.map((it, idx) => `
+                            <div class="bg-slate-50 p-4 rounded-xl border">
+                                <p class="text-sm font-bold mb-2">${idx+1}. ${it.q}</p>
+                                <input type="text" id="isian-${idx}" class="p-2 border rounded-lg text-sm w-full outline-none" onchange="checkIsian(${idx})">
+                                <p id="msg-isian-${idx}" class="text-xs font-bold mt-1"></p>
+                            </div>
+                        `).join('')}</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('content-tugas').innerHTML = html;
+        }
+
+        function checkPG(btn, qIdx, oIdx) {
+            const correct = quizData.pilihanGanda[qIdx].correct;
+            if(oIdx === correct) { btn.classList.add('correct'); addPoints(10); }
+            else { btn.classList.add('wrong'); btn.parentElement.children[correct].classList.add('correct'); }
+            Array.from(btn.parentElement.children).forEach(b => b.disabled = true);
+        }
+
+        function checkIsian(qIdx) {
+            const inp = document.getElementById(`isian-${qIdx}`);
+            const msg = document.getElementById(`msg-isian-${qIdx}`);
+            if(inp.value.toLowerCase().trim() === quizData.isian[qIdx].a.toLowerCase()) {
+                msg.innerText = "Benar!"; msg.className = "text-emerald-600 text-xs font-bold mt-1";
+                inp.disabled = true; addPoints(10);
+            } else {
+                msg.innerText = "Salah!"; msg.className = "text-red-600 text-xs font-bold mt-1";
+            }
+        }
+
+        function addPoints(pts) {
+            userPoints += pts;
+            document.getElementById('pts-counter').innerText = userPoints;
+            const ptsBox = document.getElementById('user-points');
+            ptsBox.classList.add('scale-110');
+            setTimeout(() => ptsBox.classList.remove('scale-110'), 200);
+        }
+
+        window.onload = renderMenu;
+    </script>
+</body>
+</html>
